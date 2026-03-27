@@ -3,21 +3,50 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --linen: #F2EAD3;
+  --parchment: #EDE4CF;
+  --offwhite: #F5F0E8;
+  --gold: #C9A84C;
+  --timber: #8B5E3C;
+  --cedar: #C4956A;
+  --darkInk: #1a1208;
+  --charcoal: #2A2118;
+  --warmBlack: #18130e;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Main page background — warm linen, not cold black */
+  background-color: #F2EAD3;
+  color: #1a1208;
+  font-family: var(--font-inter), "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Serif display — Cormorant Garamond for editorial headings */
+.font-display {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+/* Fine gold rule */
+.rule-gold {
+  border: none;
+  border-top: 1px solid rgba(201, 168, 76, 0.25);
+}
+
+/* Fine ink rule — on light sections */
+.rule-ink {
+  border: none;
+  border-top: 1px solid rgba(26, 18, 8, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @layer utilities {
