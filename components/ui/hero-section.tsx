@@ -99,7 +99,7 @@ export default function HeroSection() {
           transition={{ duration: 1, delay: 0.4 }}
           className="text-offwhite/30 text-[9px] tracking-[0.45em] uppercase font-sans mb-5"
         >
-          Perranporth, Cornwall
+          Crafted in Cornwall for modern gardens
         </motion.p>
 
         {/* Headline */}
@@ -108,31 +108,68 @@ export default function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, delay: 0.5, ease: "easeOut" }}
           className="font-serif italic font-light text-offwhite leading-[1.05] tracking-tight"
-          style={{ fontSize: "clamp(2.4rem, 6vw, 5.5rem)" }}
+          style={{ fontSize: "clamp(2.7rem, 6vw, 6rem)" }}
         >
-          Born in Cornwall.
+          Architectural saunas.
           <br />
-          <span className="not-italic font-medium">Built for your garden.</span>
+          <span className="not-italic font-medium">Built for the way you live.</span>
         </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.7, ease: "easeOut" }}
+          className="mt-6 max-w-xl text-offwhite/60 text-base md:text-lg leading-relaxed font-light"
+        >
+          Charred timber outside. Canadian cedar within. Designed with the restraint
+          of a garden room and the atmosphere of a private spa.
+        </motion.p>
 
         {/* Rule + CTA row */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.9 }}
-          className="mt-8 flex items-center gap-8"
+          className="mt-10 flex flex-wrap items-center gap-4 md:gap-8"
         >
           <div className="w-8 h-px bg-gold/50" />
           <Link
             href="/configurator"
             className="group flex items-center gap-3 text-offwhite text-[11px] tracking-[0.35em] uppercase font-sans border border-offwhite/25 hover:border-gold/60 hover:text-gold px-7 py-3.5 transition-all duration-500"
           >
-            Design yours
+            Start configuring
             <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
-          <span className="text-offwhite/20 text-[10px] tracking-[0.2em] uppercase font-sans">
+          <Link
+            href="/saunas"
+            className="text-offwhite/45 hover:text-offwhite text-[10px] tracking-[0.28em] uppercase font-sans transition-colors duration-300"
+          >
+            View collection
+          </Link>
+          <span className="text-offwhite/20 text-[10px] tracking-[0.24em] uppercase font-sans">
             From £8,000
           </span>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 1.1 }}
+          className="mt-10 flex flex-wrap items-center gap-4 md:gap-6"
+        >
+          {[
+            { name: "Charcoal", color: "bg-charcoal" },
+            { name: "Cream", color: "bg-cream" },
+            { name: "Green", color: "bg-green" },
+            { name: "Gold", color: "bg-gold" },
+          ].map((swatch) => (
+            <div key={swatch.name} className="flex items-center gap-2.5">
+              <div className={`h-3 w-8 ${swatch.color} border border-offwhite/10`} />
+              <span className="text-offwhite/32 text-[9px] tracking-[0.28em] uppercase font-sans">
+                {swatch.name}
+              </span>
+            </div>
+          ))}
         </motion.div>
       </div>
 

@@ -9,34 +9,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Light / warm — dominant palette
-        linen: "#F2EAD3",          // warm cream — main background
-        parchment: "#EDE4CF",      // slightly deeper cream
-        sand: "#E8DFC8",           // mid warm tone
-        cedar: "#C4956A",          // warm cedar accent
-        timber: "#8B5E3C",         // rich timber brown
+        // === OFFICIAL BRAND COLOURS (Honeycomb Saunas Brand Guidelines 2024) ===
+        cream:      "#F9F1E8",   // Official brand cream — main background
+        green:      "#164830",   // Official brand green — dark sections, nav
+        gold:       "#AA8D4B",   // Official brand gold — accents, logo
+        charcoal:   "#303538",   // Official brand charcoal — text, CTA buttons
 
-        // Dark — used for hero + dark accent sections
-        warmBlack: "#18130e",      // warm dark (not cold black)
-        charcoal: "#2A2118",       // warm charcoal — dark cards/sections
-        forestDark: "#141a12",     // deep forest green-black
+        // Tonal cream scale (derived from brand cream)
+        linen:      "#F9F1E8",   // alias for cream — main background
+        parchment:  "#EEE5D3",   // slightly deeper cream panels
+        sand:       "#E5DBC8",   // deeper cream / footer bg
 
-        // Brand
-        gold: "#C9A84C",           // gold — very sparingly
-        offwhite: "#F5F0E8",       // light text on dark sections
+        // Tonal green scale
+        forestDark: "#164830",   // alias for green — dark hero sections
+        forestMid:  "#1E5C3A",   // slightly lighter green for hover states
 
-        // Text on light backgrounds
-        darkInk: "#1a1208",        // primary dark text
-        mutedInk: "#6B5C45",       // secondary / body text
-        faintInk: "#A8936E",       // very muted labels
+        // Warm timber tones (used in 3D model UI, accents)
+        cedar:      "#C4956A",   // warm cedar
+        timber:     "#6B4226",   // rich dark timber
 
-        // Keep for legacy compatibility
-        background: "#18130e",
-        surface: "#221d17",
+        // Text colours
+        darkInk:    "#303538",   // primary text (= charcoal)
+        mutedInk:   "#5C5248",   // secondary / body text
+        faintInk:   "#8A7C6E",   // labels, captions
+
+        // Light text on dark backgrounds
+        offwhite:   "#F9F1E8",   // = cream, used for text on dark sections
+
+        // Dark model colours
+        warmBlack:  "#181410",
+        background: "#181410",
+        surface:    "#221E18",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "sans-serif"],
-        serif: ["var(--font-cormorant)", "Cormorant Garamond", "Georgia", "serif"],
+        sans:  ["var(--font-dm-sans)",      "DM Sans",         "system-ui", "sans-serif"],
+        serif: ["var(--font-playfair)",     "Playfair Display", "Georgia",  "serif"],
       },
       animation: {
         "ping-slow": "ping 2s cubic-bezier(0,0,0.2,1) infinite",

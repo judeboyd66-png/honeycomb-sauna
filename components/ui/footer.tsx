@@ -44,12 +44,40 @@ export default function Footer() {
           </Link>
         </div>
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-8 border-t border-darkInk/8">
+        {/* Contact + social row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+          <div className="flex flex-col sm:flex-row gap-5 text-mutedInk text-xs tracking-wider">
+            <a href="mailto:sales@honeycombsaunas.com" className="hover:text-darkInk transition-colors">
+              sales@honeycombsaunas.com
+            </a>
+            <a href="tel:+447508752951" className="hover:text-darkInk transition-colors">
+              +44 7508 752 951
+            </a>
+            <span className="text-faintInk">Perranporth, Cornwall</span>
+          </div>
+          {/* Social links */}
+          <div className="flex items-center gap-5">
+            <a href="https://instagram.com/honeycombsaunas" target="_blank" rel="noopener noreferrer"
+              className="text-faintInk hover:text-timber text-[10px] tracking-[0.25em] uppercase transition-colors">
+              Instagram
+            </a>
+            <a href="https://facebook.com/honeycombsaunas" target="_blank" rel="noopener noreferrer"
+              className="text-faintInk hover:text-timber text-[10px] tracking-[0.25em] uppercase transition-colors">
+              Facebook
+            </a>
+            <a href="https://tiktok.com/@honeycombsaunas" target="_blank" rel="noopener noreferrer"
+              className="text-faintInk hover:text-timber text-[10px] tracking-[0.25em] uppercase transition-colors">
+              TikTok
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-8 border-t border-darkInk/[0.08]">
           <p className="text-faintInk text-xs tracking-wider">
-            © {new Date().getFullYear()} Honeycomb Sauna Ltd. All rights reserved.
+            © {new Date().getFullYear()} Honeycomb Saunas. All rights reserved.
           </p>
           <p className="text-faintInk text-xs tracking-wider">
-            Handcrafted Modular Saunas — Made in Britain
+            Handcrafted Modular Saunas — Perranporth, Cornwall
           </p>
         </div>
       </div>

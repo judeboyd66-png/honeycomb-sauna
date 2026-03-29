@@ -42,6 +42,9 @@ export default function ConfiguratorView() {
 
   const exteriorColor  = EXTERIOR_OPTIONS[exteriorFinish].color;
   const interiorColor  = INTERIOR_OPTIONS[interiorWood].color;
+  const exteriorLabel  = EXTERIOR_OPTIONS[exteriorFinish].label;
+  const interiorLabel  = INTERIOR_OPTIONS[interiorWood].label;
+  const sizeLabel      = SIZE_OPTIONS[saunaSize].label;
   const availableSlots = getAvailableSlots(placedSlots);
   const placedEntries  = Object.entries(placedSlots) as [string, ExtraType][];
 
@@ -49,13 +52,13 @@ export default function ConfiguratorView() {
     <div className="flex flex-col h-screen overflow-hidden bg-linen">
 
       {/* ── Top bar ─────────────────────────────────────────────────────── */}
-      <header className="h-14 border-b border-darkInk/[0.08] flex items-center px-8 flex-shrink-0 bg-linen">
+      <header className="h-16 border-b border-darkInk/[0.08] flex items-center px-8 flex-shrink-0 bg-linen">
         <div className="flex-1">
           <Link href="/"><HoneycombWordmark size="sm" variant="dark" /></Link>
         </div>
         <div className="flex-1 flex justify-center">
           <span className="text-[10px] tracking-[0.45em] uppercase text-darkInk/35 font-sans">
-            Honeycomb One
+            Configurator
           </span>
         </div>
         <div className="flex-1 flex items-center justify-end gap-5">
@@ -75,6 +78,28 @@ export default function ConfiguratorView() {
         {/* ── 3D canvas ───────────────────────────────────────────────── */}
         <div className="flex-1 relative">
           <SaunaModel3D exteriorColor={exteriorColor} interiorColor={interiorColor} />
+          <div className="absolute left-7 top-7 max-w-xs bg-charcoal/82 backdrop-blur-md border border-offwhite/10 px-5 py-4 text-offwhite">
+            <p className="text-[8px] tracking-[0.4em] uppercase text-gold/70 font-sans">
+              Signature layout
+            </p>
+            <h2 className="mt-2 font-serif text-2xl font-light leading-tight">
+              Honeycomb One
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-offwhite/60 font-light">
+              A hexagonal sauna module with charred timber cladding, framed glazing
+              and a warm cedar core inspired by the brand imagery.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[sizeLabel, exteriorLabel, interiorLabel].map((item) => (
+                <span
+                  key={item}
+                  className="border border-offwhite/12 px-2.5 py-1 text-[8px] tracking-[0.24em] uppercase text-offwhite/65 font-sans"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
           {pendingExtra ? (
             <div className="absolute bottom-0 left-0 right-0 px-8 pb-7 pointer-events-none">
               <div className="flex items-center justify-center gap-3">
@@ -107,13 +132,17 @@ export default function ConfiguratorView() {
                 Honeycomb One
               </h2>
               <p className="text-[10px] tracking-[0.35em] uppercase text-darkInk/40 mt-1 font-sans">
-                Bespoke Garden Sauna
+                Architectural garden sauna
+              </p>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-darkInk/55 font-light">
+                Configure the finish palette, interior timber and supporting rooms.
+                The model now stays hexagonal while using a richer material and lighting treatment.
               </p>
               <div className="flex gap-8 mt-5 pb-6 border-b border-darkInk/[0.08]">
                 {[
                   { value: "100°C", label: "Max Temp" },
-                  { value: "30 min", label: "Heat-up" },
-                  { value: "2–8", label: "Capacity" },
+                  { value: "14 days", label: "Lead Time" },
+                  { value: "Cornwall", label: "Built In" },
                 ].map(s => (
                   <div key={s.label}>
                     <p className="font-serif text-lg text-darkInk font-light">{s.value}</p>
@@ -295,7 +324,7 @@ export default function ConfiguratorView() {
               </span>
             </div>
             <button className="w-full py-4 bg-darkInk hover:bg-charcoal text-offwhite text-[10px] tracking-[0.35em] uppercase font-sans font-medium transition-colors duration-300">
-              Get Quote →
+              Request quote →
             </button>
             <p className="text-[8px] tracking-wider text-center mt-3 text-darkInk/20 font-sans font-light">
               Delivered in 14 days · Made in Perranporth, Cornwall

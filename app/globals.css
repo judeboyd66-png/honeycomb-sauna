@@ -2,24 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* === OFFICIAL HONEYCOMB SAUNAS BRAND COLOURS 2024 === */
 :root {
-  --linen: #F2EAD3;
-  --parchment: #EDE4CF;
-  --offwhite: #F5F0E8;
-  --gold: #C9A84C;
-  --timber: #8B5E3C;
-  --cedar: #C4956A;
-  --darkInk: #1a1208;
-  --charcoal: #2A2118;
-  --warmBlack: #18130e;
+  --cream:      #F9F1E8;   /* official cream */
+  --green:      #164830;   /* official green */
+  --gold:       #AA8D4B;   /* official gold  */
+  --charcoal:   #303538;   /* official charcoal */
+
+  /* Tonal derivatives */
+  --linen:      #F9F1E8;
+  --parchment:  #EEE5D3;
+  --sand:       #E5DBC8;
+  --offwhite:   #F9F1E8;
+  --darkInk:    #303538;
+  --mutedInk:   #5C5248;
+  --faintInk:   #8A7C6E;
+  --timber:     #6B4226;
+  --cedar:      #C4956A;
+  --warmBlack:  #181410;
 }
 
 html,
 body {
-  /* Main page background — warm linen, not cold black */
-  background-color: #F2EAD3;
-  color: #1a1208;
-  font-family: var(--font-inter), "Inter", sans-serif;
+  background-color: var(--cream);
+  color: var(--charcoal);
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -28,21 +35,21 @@ body {
   box-sizing: border-box;
 }
 
-/* Serif display — Cormorant Garamond for editorial headings */
+/* Serif display — Playfair Display for editorial headings */
 .font-display {
-  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-playfair), "Playfair Display", Georgia, serif;
 }
 
 /* Fine gold rule */
 .rule-gold {
   border: none;
-  border-top: 1px solid rgba(201, 168, 76, 0.25);
+  border-top: 1px solid rgba(170, 141, 75, 0.25);
 }
 
 /* Fine ink rule — on light sections */
 .rule-ink {
   border: none;
-  border-top: 1px solid rgba(26, 18, 8, 0.12);
+  border-top: 1px solid rgba(48, 53, 56, 0.12);
 }
 
 html {
@@ -52,5 +59,14 @@ html {
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Hide scrollbar — for drag galleries */
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -6,11 +6,6 @@ import { OrbitControls, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { useConfiguratorStore, SLOT_POSITIONS } from "@/store/configuratorStore";
 
-const HEX_R = 2.0;
-const HEX_H = 3.2;
-const INRAD = HEX_R * Math.sqrt(3) / 2;
-const TS    = Math.PI / 6;
-
 // ── Wood texture configs per exterior finish ──────────────────────────────────
 
 interface WoodCfg {
@@ -183,22 +178,112 @@ function makeWoodTexture(cfg: WoodCfg): THREE.CanvasTexture {
 function InteriorLights({ interiorColor }: { interiorColor: string }) {
   return (
     <>
-      <pointLight position={[0, 1.2, 0.8]} color={interiorColor} intensity={2.5} distance={4} />
-      <pointLight position={[0, 2.8, 0]}   color="#C9A84C"       intensity={0.8} distance={5} />
+      <pointLight position={[0, 1.22, 0.62]} color={interiorColor} intensity={3.2} distance={4.8} />
+      <pointLight position={[0, 1.96, -0.18]} color="#D69F57" intensity={1.05} distance={5.2} />
+      <pointLight position={[0.5, 1.34, -0.28]} color="#BC7234" intensity={0.82} distance={3.6} />
+      <pointLight position={[-0.42, 0.76, -0.66]} color="#A8642D" intensity={0.58} distance={2.8} />
     </>
   );
 }
 
-// ── Single hex module ─────────────────────────────────────────────────────────
+function getHexVertices(radius: number) {
+  return Array.from({ length: 6 }, (_, index) => {
+    const angle = (Math.PI / 3) * index;
+    return {
+      x: Math.cos(angle) * radius,
+      z: Math.sin(angle) * radius,
+    };
+  });
+}
+
+function createPolygonShape(points: Array<{ x: number; z: number }>) {
+  const shape = new THREE.Shape();
+  shape.moveTo(points[0].x, points[0].z);
+
+  for (let index = 1; index < points.length; index += 1) {
+    shape.lineTo(points[index].x, points[index].z);
+  }
+
+  shape.closePath();
+  return shape;
+}
+
+function createPolygonPath(points: Array<{ x: number; z: number }>) {
+  const path = new THREE.Path();
+  path.moveTo(points[0].x, points[0].z);
+
+  for (let index = 1; index < points.length; index += 1) {
+    path.lineTo(points[index].x, points[index].z);
+  }
+
+  path.closePath();
+  return path;
+}
+
+// ── Single hexagonal module ─────────────────────────────────────────────────
 
 function HexModule({
-  radius, height, exteriorColor, hasDoor = false, interiorColor, accentOverride,
+  exteriorColor, hasDoor = false, interiorColor, accentOverride,
 }: {
-  radius: number; height: number; exteriorColor: string;
+  exteriorColor: string;
   hasDoor?: boolean; interiorColor?: string; accentOverride?: string;
 }) {
-  const accentColor = accentOverride ?? "#C9A84C";
-  const frontZ = INRAD;
+  const accentColor = accentOverride ?? "#AA8D4B";
+  const radius = 1.76;
+  const innerRadius = 1.5;
+  const height = 2.98;
+  const wallThickness = 0.14;
+  const outerShellRadius = radius + wallThickness / Math.sqrt(3);
+  const innerWallRadius = radius - wallThickness / Math.sqrt(3);
+  const roofFasciaHeight = 0.05;
+  const frontZ = radius * Math.sin(Math.PI / 3);
+  const outerVertices = useMemo(() => getHexVertices(radius), [radius]);
+  const outerShellVertices = useMemo(() => getHexVertices(outerShellRadius), [outerShellRadius]);
+  const innerWallVertices = useMemo(() => getHexVertices(innerWallRadius), [innerWallRadius]);
+  const innerVertices = useMemo(() => getHexVertices(innerRadius), [innerRadius]);
+  const outerShellShape = useMemo(() => createPolygonShape(outerShellVertices), [outerShellVertices]);
+  const wallCapShape = useMemo(() => {
+    const shape = createPolygonShape(outerShellVertices);
+    shape.holes.push(createPolygonPath(innerWallVertices));
+    return shape;
+  }, [outerShellVertices, innerWallVertices]);
+  const roofGeometry = useMemo(() => new THREE.ShapeGeometry(outerShellShape), [outerShellShape]);
+  const wallCapGeometry = useMemo(() => new THREE.ShapeGeometry(wallCapShape), [wallCapShape]);
+  const wallPanels = useMemo(
+    () =>
+      outerVertices.map((start, index) => {
+        const end = outerVertices[(index + 1) % outerVertices.length];
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+
+        return {
+          index,
+          length: Math.hypot(dx, dz),
+          rotation: Math.atan2(dz, dx),
+          midX: (start.x + end.x) / 2,
+          midZ: (start.z + end.z) / 2,
+        };
+      }),
+    [outerVertices]
+  );
+  const frontPanel = wallPanels[1];
+  const innerPanels = useMemo(
+    () =>
+      innerVertices.map((start, index) => {
+        const end = innerVertices[(index + 1) % innerVertices.length];
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+
+        return {
+          index,
+          length: Math.hypot(dx, dz),
+          rotation: Math.atan2(dz, dx),
+          midX: (start.x + end.x) / 2,
+          midZ: (start.z + end.z) / 2,
+        };
+      }),
+    [innerVertices]
+  );
 
   const woodCfg = WOOD_CFGS[exteriorColor] ?? WOOD_CFGS["#1c1a14"];
 
@@ -218,65 +303,198 @@ function HexModule({
       roughness: woodCfg.roughness + 0.05,
       metalness: 0.0,
     });
-    m.color.multiplyScalar(0.70);
+    m.color.multiplyScalar(0.56);
     return m;
   }, [woodTex, woodCfg]);
 
   const goldMat = useMemo(() => new THREE.MeshStandardMaterial({
-    color: accentColor, roughness: 0.18, metalness: 0.82,
+    color: accentColor, roughness: 0.5, metalness: 0.22,
   }), [accentColor]);
 
+  const doorFrameMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#1E1A17", roughness: 0.82, metalness: 0.06,
+  }), []);
+
+  const roofTopMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#2A211B", roughness: 0.98, metalness: 0.02,
+  }), []);
+
   const glassMat = useMemo(() => new THREE.MeshPhysicalMaterial({
-    color: "#060e08", roughness: 0, metalness: 0.05,
-    transparent: true, opacity: 0.82,
+    color: "#C4D0CF",
+    roughness: 0.05,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.16,
+    transmission: 0.22,
   }), []);
 
   const deckMat = useMemo(() => new THREE.MeshStandardMaterial({
-    color: "#2a1a0a", roughness: 0.94,
+    color: "#2A241E", roughness: 0.96,
+  }), []);
+
+  const interiorMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: interiorColor ?? "#C4956A",
+    roughness: 0.72,
+  }), [interiorColor]);
+
+  const revealMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#D2B087",
+    roughness: 0.62,
+  }), []);
+
+  const glowMat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: "#E6A55A",
+    emissive: "#C97D36",
+    emissiveIntensity: 1.35,
+    toneMapped: false,
   }), []);
 
   useEffect(() => () => {
-    bodyMat.dispose(); roofMat.dispose(); goldMat.dispose();
-    glassMat.dispose(); deckMat.dispose();
-  }, [bodyMat, roofMat, goldMat, glassMat, deckMat]);
+    bodyMat.dispose(); roofMat.dispose(); goldMat.dispose(); doorFrameMat.dispose();
+    roofTopMat.dispose(); glassMat.dispose(); deckMat.dispose(); interiorMat.dispose();
+    revealMat.dispose(); glowMat.dispose(); roofGeometry.dispose(); wallCapGeometry.dispose();
+  }, [bodyMat, roofMat, goldMat, doorFrameMat, roofTopMat, glassMat, deckMat, interiorMat, revealMat, glowMat, roofGeometry, wallCapGeometry]);
+
+  const openingBase = 0.07;
+  const openingWidth = 0.86;
+  const openingHeight = 2.06;
+  const openingTop = openingBase + openingHeight;
+  const sideFillWidth = (frontPanel.length - openingWidth) / 2;
+  const topFillHeight = Math.max(height - openingTop, 0.2);
+  const doorWidth = 0.64;
+  const doorHeight = 1.9;
+  const revealDepth = 0.16;
 
   return (
     <group>
-      <mesh position={[0, height / 2, 0]} castShadow receiveShadow material={bodyMat}>
-        <cylinderGeometry args={[radius, radius, height, 6, 1, false, TS]} />
-      </mesh>
-      <mesh position={[0, height + 0.08, 0]} castShadow material={roofMat}>
-        <cylinderGeometry args={[radius * 1.06, radius * 1.06, 0.16, 6, 1, false, TS]} />
-      </mesh>
-      <mesh position={[0, height, 0]} material={goldMat}>
-        <cylinderGeometry args={[radius * 1.07, radius * 1.07, 0.07, 6, 1, true, TS]} />
-      </mesh>
-      <mesh position={[0, 0.04, 0]} material={goldMat}>
-        <cylinderGeometry args={[radius * 1.01, radius * 1.01, 0.07, 6, 1, true, TS]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0]} receiveShadow material={doorFrameMat}>
+        <primitive object={wallCapGeometry} attach="geometry" />
       </mesh>
 
-      {hasDoor && (
+      {wallPanels
+        .filter((panel) => !(hasDoor && panel.index === 1))
+        .map((panel) => (
+          <mesh
+            key={`outer-${panel.index}`}
+            position={[panel.midX, height / 2, panel.midZ]}
+            rotation={[0, -panel.rotation, 0]}
+            castShadow
+            receiveShadow
+            material={bodyMat}
+          >
+            <boxGeometry args={[panel.length + 0.02, height, wallThickness]} />
+          </mesh>
+        ))}
+
+      {innerPanels
+        .filter((panel) => panel.index !== 1)
+        .map((panel) => (
+          <mesh
+            key={`inner-${panel.index}`}
+            position={[panel.midX, height / 2, panel.midZ]}
+            rotation={[0, -panel.rotation, 0]}
+            receiveShadow
+            material={interiorMat}
+          >
+            <boxGeometry args={[Math.max(panel.length - 0.16, 0.2), height - 0.3, 0.03]} />
+          </mesh>
+        ))}
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, height + 0.006, 0]} castShadow receiveShadow material={roofMat}>
+        <primitive object={wallCapGeometry} attach="geometry" />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, height + roofFasciaHeight + 0.012, 0]} castShadow receiveShadow material={roofTopMat}>
+        <primitive object={roofGeometry} attach="geometry" />
+      </mesh>
+
+      <mesh position={[0, 0.1, 0]} receiveShadow material={interiorMat}>
+        <cylinderGeometry args={[innerRadius, innerRadius, 0.12, 6, 1, false]} />
+      </mesh>
+      <mesh position={[0, height - 0.08, 0]} receiveShadow material={interiorMat}>
+        <cylinderGeometry args={[innerRadius - 0.02, innerRadius - 0.02, 0.05, 6, 1, false]} />
+      </mesh>
+
+      <mesh position={[0, 0.72, -0.75]} castShadow receiveShadow material={interiorMat}>
+        <boxGeometry args={[1.2, 0.14, 0.48]} />
+      </mesh>
+      <mesh position={[0.6, 0.58, -0.24]} rotation={[0, -Math.PI / 3, 0]} castShadow receiveShadow material={interiorMat}>
+        <boxGeometry args={[0.96, 0.14, 0.46]} />
+      </mesh>
+      <mesh position={[0, 1.2, -0.77]} castShadow receiveShadow material={interiorMat}>
+        <boxGeometry args={[1.08, 0.1, 0.16]} />
+      </mesh>
+      <mesh position={[0.57, 1.05, -0.3]} rotation={[0, -Math.PI / 3, 0]} castShadow receiveShadow material={interiorMat}>
+        <boxGeometry args={[0.78, 0.1, 0.16]} />
+      </mesh>
+      <mesh position={[0.74, 0.44, -0.56]} castShadow receiveShadow material={doorFrameMat}>
+        <cylinderGeometry args={[0.14, 0.14, 0.48, 18]} />
+      </mesh>
+      <mesh position={[0.74, 0.76, -0.56]} material={goldMat}>
+        <cylinderGeometry args={[0.18, 0.12, 0.12, 18]} />
+      </mesh>
+      <mesh position={[0, 0.36, 0.02]} material={glowMat}>
+        <boxGeometry args={[1.12, 0.04, 0.08]} />
+      </mesh>
+      <mesh position={[0, 1.56, -0.8]} material={glowMat}>
+        <boxGeometry args={[1.08, 0.04, 0.06]} />
+      </mesh>
+      <mesh position={[0.65, 1.5, -0.34]} rotation={[0, -Math.PI / 3, 0]} material={glowMat}>
+        <boxGeometry args={[0.86, 0.04, 0.06]} />
+      </mesh>
+
+      {hasDoor ? (
+        <group position={[frontPanel.midX, 0, frontPanel.midZ]} rotation={[0, -frontPanel.rotation, 0]}>
+          <mesh position={[-frontPanel.length / 2 + sideFillWidth / 2, height / 2, 0]} castShadow receiveShadow material={bodyMat}>
+            <boxGeometry args={[sideFillWidth, height, wallThickness]} />
+          </mesh>
+          <mesh position={[frontPanel.length / 2 - sideFillWidth / 2, height / 2, 0]} castShadow receiveShadow material={bodyMat}>
+            <boxGeometry args={[sideFillWidth, height, wallThickness]} />
+          </mesh>
+          <mesh position={[0, height - topFillHeight / 2, 0]} castShadow receiveShadow material={bodyMat}>
+            <boxGeometry args={[openingWidth, topFillHeight, wallThickness]} />
+          </mesh>
+
+          <mesh position={[-openingWidth / 2 + 0.035, openingBase + openingHeight / 2, -0.02]} material={revealMat}>
+            <boxGeometry args={[0.07, openingHeight, revealDepth]} />
+          </mesh>
+          <mesh position={[openingWidth / 2 - 0.035, openingBase + openingHeight / 2, -0.02]} material={revealMat}>
+            <boxGeometry args={[0.07, openingHeight, revealDepth]} />
+          </mesh>
+          <mesh position={[0, openingTop - 0.035, -0.02]} material={revealMat}>
+            <boxGeometry args={[openingWidth, 0.07, revealDepth]} />
+          </mesh>
+
+          <mesh position={[-doorWidth / 2 + 0.03, openingBase + doorHeight / 2, 0.04]} material={doorFrameMat}>
+            <boxGeometry args={[0.06, doorHeight, 0.06]} />
+          </mesh>
+          <mesh position={[doorWidth / 2 - 0.03, openingBase + doorHeight / 2, 0.04]} material={doorFrameMat}>
+            <boxGeometry args={[0.06, doorHeight, 0.06]} />
+          </mesh>
+          <mesh position={[0, openingBase + doorHeight - 0.03, 0.04]} material={doorFrameMat}>
+            <boxGeometry args={[doorWidth, 0.06, 0.06]} />
+          </mesh>
+          <mesh position={[0, openingBase + doorHeight / 2, 0.045]} material={glassMat}>
+            <boxGeometry args={[doorWidth - 0.1, doorHeight - 0.1, 0.02]} />
+          </mesh>
+          <mesh position={[doorWidth / 2 - 0.08, openingBase + doorHeight / 2, 0.07]} material={goldMat}>
+            <boxGeometry args={[0.02, 0.34, 0.04]} />
+          </mesh>
+        </group>
+      ) : (
         <>
-          <mesh position={[0, 1.1, frontZ + 0.03]} material={goldMat}>
-            <boxGeometry args={[radius * 0.54, 2.15, 0.06]} />
+          <mesh position={[0, 1.52, frontZ + 0.06]} material={glassMat}>
+            <boxGeometry args={[0.28, 1.18, 0.02]} />
           </mesh>
-          <mesh position={[0, 1.03, frontZ + 0.05]} material={glassMat}>
-            <boxGeometry args={[radius * 0.46, 2.0, 0.04]} />
-          </mesh>
-          <mesh position={[radius * 0.17, 1.0, frontZ + 0.08]} material={goldMat}>
-            <boxGeometry args={[0.04, 0.22, 0.07]} />
-          </mesh>
-          <mesh position={[0, 0.07, frontZ + 0.46]} receiveShadow material={deckMat}>
-            <boxGeometry args={[radius * 0.7, 0.14, 0.55]} />
-          </mesh>
-          {[0, 0.18, 0.36].map((dz, i) => (
-            <mesh key={i} position={[0, 0.14, frontZ + 0.22 + dz]} receiveShadow material={deckMat}>
-              <boxGeometry args={[radius * 0.65, 0.04, 0.14]} />
-            </mesh>
-          ))}
-          {interiorColor && <InteriorLights interiorColor={interiorColor} />}
         </>
       )}
+
+      {hasDoor && (
+        <mesh position={[0, 0.025, frontZ + 0.12]} receiveShadow material={deckMat}>
+          <boxGeometry args={[0.58, 0.03, 0.18]} />
+        </mesh>
+      )}
+
+      {interiorColor && <InteriorLights interiorColor={interiorColor} />}
     </group>
   );
 }
@@ -287,7 +505,7 @@ function GhostSlot({ position, slotIndex, onPlace }: {
   position: [number, number, number]; slotIndex: number; onPlace: (i: number) => void;
 }) {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({
-    color: "#C9A84C", transparent: true, opacity: 0.06, roughness: 1,
+    color: "#C9A84C", transparent: true, opacity: 0.08, roughness: 1,
   }), []);
   const wireMat = useMemo(() => new THREE.MeshStandardMaterial({
     color: "#C9A84C", transparent: true, opacity: 0.22, roughness: 1, wireframe: true,
@@ -300,11 +518,11 @@ function GhostSlot({ position, slotIndex, onPlace }: {
   });
   return (
     <group position={position} onClick={(e) => { e.stopPropagation(); onPlace(slotIndex); }}>
-      <mesh position={[0, HEX_H / 2, 0]} material={mat}>
-        <cylinderGeometry args={[HEX_R, HEX_R, HEX_H, 6, 1, false, TS]} />
+      <mesh position={[0, 1.4, 0]} material={mat}>
+        <cylinderGeometry args={[2.08, 2.08, 3.0, 6, 1, false]} />
       </mesh>
-      <mesh position={[0, HEX_H / 2, 0]} material={wireMat}>
-        <cylinderGeometry args={[HEX_R, HEX_R, HEX_H, 6, 1, false, TS]} />
+      <mesh position={[0, 1.4, 0]} material={wireMat}>
+        <cylinderGeometry args={[2.08, 2.08, 3.0, 6, 1, false]} />
       </mesh>
     </group>
   );
@@ -317,7 +535,7 @@ function AutoRotatingGroup({ children, isInteracting }: {
 }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
-    if (!isInteracting && ref.current) ref.current.rotation.y += delta * 0.14;
+    if (!isInteracting && ref.current) ref.current.rotation.y += delta * 0.08;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -331,10 +549,10 @@ function Scene({ exteriorColor, interiorColor, isInteracting }: {
   const allSlots = Object.keys(SLOT_POSITIONS).map(Number);
   return (
     <AutoRotatingGroup isInteracting={isInteracting}>
-      <HexModule radius={HEX_R} height={HEX_H} exteriorColor={exteriorColor} hasDoor interiorColor={interiorColor} />
+      <HexModule exteriorColor={exteriorColor} hasDoor interiorColor={interiorColor} />
       {allSlots.filter(i => i in placedSlots).map(i => (
         <group key={i} position={SLOT_POSITIONS[i]}>
-          <HexModule radius={HEX_R} height={HEX_H} exteriorColor={exteriorColor} accentOverride="#C9A84C" />
+          <HexModule exteriorColor={exteriorColor} />
         </group>
       ))}
       {pendingExtra !== null && allSlots.filter(i => !(i in placedSlots)).map(i => (
@@ -353,28 +571,31 @@ export default function SaunaModel3D({ exteriorColor, interiorColor }: {
   const { pendingExtra } = useConfiguratorStore();
 
   return (
-    <Canvas camera={{ position: [8, 6, 10], fov: 36 }} shadows dpr={[1, 2]}
+    <Canvas camera={{ position: [7.7, 4.45, 9.4], fov: 31 }} shadows dpr={[1, 2]}
       gl={{ antialias: true }} style={{ cursor: pendingExtra ? "crosshair" : "auto" }}>
 
-      <color attach="background" args={["#EDE4CF"]} />
-      <fog attach="fog" args={["#EDE4CF", 22, 50]} />
+      <color attach="background" args={["#E9E0D1"]} />
+      <fog attach="fog" args={["#E9E0D1", 20, 42]} />
 
-      <hemisphereLight args={["#EEE4CC", "#C8C4B0", 0.45]} />
-      <directionalLight position={[9, 16, 8]} intensity={1.1} color="#FFF8F0"
+      <hemisphereLight args={["#F8EFE3", "#A29786", 0.72]} />
+      <directionalLight position={[9, 15, 6]} intensity={1.45} color="#FFF8F0"
         castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
         shadow-camera-near={0.5} shadow-camera-far={40}
         shadow-camera-left={-14} shadow-camera-right={14}
         shadow-camera-top={14} shadow-camera-bottom={-14} />
-      {/* Subtle cool fill from left — stops pitch-black shadows */}
-      <directionalLight position={[-8, 6, -4]} intensity={0.30} color="#D0DCC8" />
-      {/* Warm backlit rim */}
-      <directionalLight position={[0, 5, -14]} intensity={0.20} color="#E8C870" />
+      <directionalLight position={[-8, 8, -6]} intensity={0.4} color="#D8E0DA" />
+      <directionalLight position={[0, 4, -14]} intensity={0.28} color="#E8C870" />
 
-      <ContactShadows position={[0,0,0]} opacity={0.22} scale={18} blur={4} far={6} color="#2a2010" />
+      <ContactShadows position={[0,0,0]} opacity={0.34} scale={18} blur={3.2} far={7} color="#2a2010" />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color="#E8DFC8" roughness={1} />
+        <meshStandardMaterial color="#DFD3BF" roughness={1} />
+      </mesh>
+
+      <mesh position={[0, 9, -18]} receiveShadow>
+        <planeGeometry args={[48, 24]} />
+        <meshStandardMaterial color="#EFE6D7" roughness={1} />
       </mesh>
 
       <Scene exteriorColor={exteriorColor} interiorColor={interiorColor} isInteracting={isInteracting} />
